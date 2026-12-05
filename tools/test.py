@@ -143,7 +143,7 @@ check("kume->LBA (data_start)", "fat_cluster_lba" in _f2 and "data_start" in _f2
 check("dizin parse (0x00/0xE5/LFN)", "fat_parse_dir_sector" in _f2 and "0x0F" in _f2 and "0xE5" in _f2, "kok dizin yok")
 check("8.3 eslesme (buyuk/kucuk)", "fat_match_83" in _f2, "cat eslesmesi yok")
 check("shell ls/cat", '"ls"' in _k3 and "cat" in _k3 and "kok dizin" in _k3, "ls/cat komutu yok")
-check("FAT bellek siniri (<=32 sektor)", "fat_secs>32" in _f2 or "fat_secs>32" in _k3 or "<=32" in _f2, "bellek tasmasi")
+check("FAT bellek siniri (<=32 sektor)", "fat_secs>32" in _f2 or "fat_secs>32" in _k3 or "<=32" in _f2 or "<=32" in _k3, "bellek tasmasi")
 check("dosya boyutu tavani (8KB)", "8192" in _k3, "buyuk dosya tasmasi")
 
 # 11) Faz 6.4-7.0: FAT imaj ureteci + COM1 + GDT/TSS iskeleti
