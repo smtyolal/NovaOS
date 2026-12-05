@@ -53,6 +53,8 @@ stage1:
 .fail_disk:
   mov si, msg_disk
   call print
+  mov al, [diskerr]
+  call print_hex8
   jmp .halt
 .halt:
   cli
@@ -69,6 +71,27 @@ print:
   jmp print
 .done:
   ret
+print_hex8: ; AL'deki bayti 2 hex basar (tablo: DAA hilesinden saglam)
+  push bx
+  push ax
+  mov bx, hexdig
+  mov ah, al
+  shr al, 4
+  xlat
+  mov ah, 0x0E
+  mov bh, 0
+  int 0x10
+  pop ax
+  push ax
+  and al, 0x0F
+  xlat
+  mov ah, 0x0E
+  mov bh, 0
+  int 0x10
+  pop ax
+  pop bx
+  ret
+hexdig db '0123456789ABCDEF'
 ; ---- disk: LBA1..39 -> 0x7E00, geometri sorgulu, sektor basina 3 deneme ----
 disk_load_all:
   pushad
@@ -163,25 +186,36 @@ a20_enable:
   mov byte [es:0x0500], 0xAA
   mov al, [0x0500]
   cmp al, [es:0x0500]
-  je .off
+  je .off                ; ayni gorunuyorsa alias (tek hucre)
   cmp al, 0x55
+  jne .off               ; lo yazdigimiz gibi degilse supheli -> guvensiz say
+  mov byte [0x0500], 0xAA
+  mov byte [es:0x0500], 0x55
+  mov al, [0x0500]
+  cmp al, [es:0x0500]
+  je .off
+  cmp al, 0xAA
   jne .off
-  clc
-  jmp .done_test
-.off:
-  stc
-.done_test:
   mov [0x0500], bl
   mov [es:0x0500], bh
   pop bx
   pop es
   pop ds
+  clc
+  ret
+.off:
+  mov [0x0500], bl
+  mov [es:0x0500], bh
+  pop bx
+  pop es
+  pop ds
+  stc
   ret
 msg_ldr db 'NovaOS LDR v2 ', 0
 msg_ok db 'OK', 13, 10, 0
-msg_bad db 'BAD', 13, 10, 0
-msg_a20 db 'A20', 13, 10, 0
-msg_disk db 'DISK', 13, 10, 0
+msg_bad db 13, 10, 'BOZUK IMAJ', 13, 10, 0
+msg_a20 db 13, 10, 'A20 HATA', 13, 10, 0
+msg_disk db 13, 10, 'DISK HATA ', 0
 bootdrv db 0
 diskerr db 0
 spt db 63
@@ -216,7 +250,7 @@ stage2_entry:     ; = 0x7E10
   ; diske buradan yazar: tek ISO + disksiz kurulum mumkun olur.
   mov esi, 0x7C00
   mov edi, 0x15000
-  mov ecx, 18432      ; 144*512/4
+  mov ecx, 5120       ; 40*512/4
   cld
   rep movsd
   ; NMI'yi geri AC (kritik pencere bitti; CMOS idx0 secili tut)
@@ -228,10 +262,10 @@ stage2_entry:     ; = 0x7E10
   ; cekirdek basligi 0x8C00'de mi?
   cmp dword [0x8C00], 0x4E524B4E  ; 'NKRN'
   jne .kfail
-  mov eax, [0x8C08]   ; toplam ham uzunluk
+  mov eax, [0x8C04]   ; toplam ham uzunluk
   cmp eax, 512
   jb .kfail
-  cmp eax, 131072
+  cmp eax, 15872
   ja .kfail
   test eax, 3
   jnz .kfail
@@ -251,7 +285,7 @@ stage2_entry:     ; = 0x7E10
   lodsd
   add ebx, eax
   loop .sum
-  cmp ebx, [0x8C0C]
+  cmp ebx, [0x8C08]
   jne .kfail
   mov esi, msg32b
   call puts32

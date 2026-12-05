@@ -13,7 +13,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from make_iso import build_real_iso
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT = ROOT / "out"
-LOADER_SEC, KERN_SEC = 8, 136
+LOADER_SEC, KERN_SEC = 8, 32
 README_TXT = b"""NovaOS v0.9 - gercek donanim surumu
 =================================
 Bu DVD/USB NovaOS isletim sistemini baslatir.
@@ -53,7 +53,7 @@ def main():
     struct.pack_into('<I', hdr, 8, klen); struct.pack_into('<I', hdr, 12, csum)
     blob = loader + bytes(hdr) + kraw
     blob = blob + b'\x00'*((LOADER_SEC+KERN_SEC)*512 - len(blob))
-    assert len(blob) == (LOADER_SEC+KERN_SEC)*512
+    assert len(blob) == 40*512
     (OUT/"novaos-full.img").write_bytes(blob)
     # --- HDD imaji: MBR + aktif bolum (tip 0x83, LBA1, 40 sektor) + kalip ---
     hdd = bytearray(mbr)

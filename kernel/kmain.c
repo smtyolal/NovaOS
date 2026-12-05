@@ -466,9 +466,6 @@ void kernel_main(void){
   if((paging_pt_entry(0x10000)&0x02u)!=0) panic("kilit");
   sti();
   serial_write("KOD KILITLI\n");
-  nova_setup_run();
-  nova_desk_run();
-  nova_console_clear();
   nova_console_write("KOD KILITLI. komut: help, ver, disk, ls, cat, ac, yaz, vfs, novafs, pencere, masa, grafik, fare, gorev, pci, cerceve, syscall, elf, user. Her saniye durum satiri.\n> ");
   uint32_t last=0, secs=0, lastwork=0;
   for(;;){

@@ -85,7 +85,7 @@ int mbr_parse(const uint8_t sec[512], struct mbr_part out[4]){
   if(!sec || !out) return FAT_BAD_SIG;
   if(sec[510]!=0x55 || sec[511]!=0xAA) return FAT_BAD_SIG;
   for(int i=0;i<4;i++){
-    const uint8_t *e = sec + 0x1BE + i*16;
+    const uint8_t *e = sec+0x1BE+i*16;
     out[i].boot = e[0];
     out[i].type = e[4];
     out[i].lba = e[8]|((uint32_t)e[9]<<8)|((uint32_t)e[10]<<16)|((uint32_t)e[11]<<24);

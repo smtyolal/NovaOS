@@ -61,6 +61,22 @@
 7. Grafik acilmazsa ayni akis metin kipinde sorulur (Enter/E/v/q tuslari).
 8. Gercek PC: TEK ISO'yu dd/Rufus ile USB'ye yaz → USB'den ac → icteki HDD'ye kur (Secure Boot kapali, Legacy acik).
 
+## Yol H: GitHub ile derleme (tarayici, komut satiri YOK — WSL istemez)
+1. github.com'da yeni BOS depo ac (Add a README isaretli).
+2. novaos-src.zip'i bilgisayarinda ac; icindeki TUM dosya/klasorleri
+   (.github dahil) deponun web sayfasina surukle-birak + Commit (yesil dugme).
+   Klasor yapisi aynen korunmali: kokte build-full.sh, github-build.yml...
+3. Ustte Actions sekmesi -> solda "NovaOS tam kalip" -> sagda "Run workflow"
+   (gri dugme) -> yesil tik cikana kadar bekle (3-6 dk).
+4. Is satirina tikla, en altta Artifacts: "novaos-full"u indir. Zipin icinde
+   `novaos-full.iso` (TEK kurulum kalibi) + `novaos-full.img` var.
+5. Sonrasi Yol G ile ayni: ISO'yu VirtualBox Optical'a tak + bos HDD ekle,
+   ac, kabukta `kur`.
+6. Not: workflow once test.py + check.pl kosar; kaynak bozuksa is kirmiziya
+   doner (hangi test kaldiysa logda gorunur). Ayrica WSL'de derleyici
+   DERLEMENE gerek yok: `sudo apt install nasm gcc-multilib python3` sonra
+   `chmod +x build-native.sh && ./build-native.sh` (sistem gcc ile derler).
+
 ## Yol F: GERCEK DONANIM MATRIKSI (gonullu raporlari — tablo buyur)
 | # | Anakart / cihaz | BIOS modu | Ortam | Sonuc | Not |
 |---|---|---|---|---|---|

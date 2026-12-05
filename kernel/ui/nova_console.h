@@ -4,7 +4,6 @@
 // Gerekce + yol haritasi: docs/ARAYUZ.md. Adlandirma: docs/ADLANDIRMA.md.
 #ifndef NOVA_UI_NOVA_CONSOLE_H
 #define NOVA_UI_NOVA_CONSOLE_H
-#include <stdint.h>
 
 #define NOVA_CONSOLE_W 80
 #define NOVA_CONSOLE_H 25

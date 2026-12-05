@@ -1,0 +1,27 @@
+# NovaOS tam kalip derleme — tarayicidan tek tik (WSL/komut satiri YOK).
+# Kullanim (tamami arayuzle):
+#   1. github.com'da yeni depo ac (README ile).
+#   2. novaos-src.zip'i ac, icindeki TUM dosya/klasorleri (.github dahil)
+#      deponun web sayfasina surukle-birak (yapi korunur) + Commit.
+#   3. Actions sekmesi -> "NovaOS tam kalip" -> Run workflow -> yesil tik.
+#   4. Is bitince Artifacts: "novaos-full"u indir (zip icinde iso+img).
+# Bu dosya depoda .github/workflows/build.yml yolunda durmalidir.
+name: NovaOS tam kalip
+on:
+  workflow_dispatch: {}
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Arac kur
+        run: sudo apt-get update && sudo apt-get install -y nasm gcc-i686-linux-gnu python3
+      - name: Kaynak denetim
+        run: python3 tools/test.py && perl tools/check.pl
+      - name: Tam derle
+        run: chmod +x build-full.sh && CROSS_PREFIX=i686-linux-gnu- ./build-full.sh
+      - name: Kalibi yukle
+        uses: actions/upload-artifact@v4
+        with:
+          name: novaos-full
+          path: out/novaos-full.*

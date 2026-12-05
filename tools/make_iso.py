@@ -203,12 +203,12 @@ def dir_record_file(extent: int, size: int, fid: bytes) -> bytes:
 
 def build_real_iso(blob: bytes, loader: bytes, kraw: bytes, readme: bytes, hybrid: bytes) -> bytes:
     """Gercek, kurulabilir ISO. blob=40x512 kalip; loader=4096; kraw<=15872; hybrid=512."""
-    assert len(blob) % 512 == 0 and len(blob) >= 40*512, f"blob {len(blob)} invalid"
+    assert len(blob) == 40*512, f"blob {len(blob)} != 20480"
     assert blob[510] == 0x55 and blob[511] == 0xAA, "MBR imza yok"
     assert blob[0x200:0x204] == b'NVL2', "stage2 basi yok"
     assert blob[0xFFC:0x1000] == b'2LVN', "stage2 kuyrugu yok"
     assert len(loader) == 4096 and loader[510] == 0x55 and loader[511] == 0xAA
-    assert 0 < len(kraw) <= 131072, f"cekirdek {len(kraw)}"
+    assert 0 < len(kraw) <= 15872, f"cekirdek {len(kraw)}"
     assert len(hybrid) == 512 and hybrid[510] == 0x55 and hybrid[511] == 0xAA
     assert len(readme) < 2048 and len(readme) > 0
     # NKRN capraz denetim (yukleyiciyle ayni sozlesme)

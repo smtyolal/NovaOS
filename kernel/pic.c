@@ -5,6 +5,7 @@
 #define PIC1_DAT 0x21
 #define PIC2_CMD 0xA0
 #define PIC2_DAT 0xA1
+static void io_wait(void){ outb(0x80, 0); }
 void pic_remap(void){
   outb(PIC1_CMD, 0x11); io_wait();
   outb(PIC2_CMD, 0x11); io_wait();

@@ -20,7 +20,7 @@ enum { SP_WELCOME, SP_DISK, SP_CONFIRM, SP_COPY, SP_DONE, SP_FAIL };
 
 /* Kurulum kaynagi: yukleyicinin sakladigi kalip (40 sektor). */
 #define SETUP_STASH 0x15000u
-#define SETUP_SRC_SECTORS 144
+#define SETUP_SRC_SECTORS 40
 
 typedef struct { int present; int image; } disk_t;
 
@@ -60,7 +60,7 @@ static void reboot_now(void){
 static int stash_ok(void){
   uint8_t *p = (uint8_t*)SETUP_STASH;
   return p[0x200]=='N' && p[0x201]=='V' && p[0x202]=='L' && p[0x203]=='2' &&
-         p[0xFFC]=='2' && p[0xFFD]=='L' && p[0xFFE]=='V' && p[0xFFF]=='N';
+         p[0x1FFC]=='2' && p[0x1FFD]=='L' && p[0x1FFE]=='V' && p[0x1FFF]=='N';
 }
 /* --- hedef kesif: takili disklerde NovaOS goruntusu var mi? --- */
 static void probe_disk(int slave, disk_t *d){
@@ -73,12 +73,10 @@ static void probe_disk(int slave, disk_t *d){
   if(ata_read_lba28_ex((uint8_t)slave, 0, 1, sec)!=ATA_OK) return;
   b=(uint8_t*)sec;
   if(b[510]!=0x55 || b[511]!=0xAA) return;
-  if(ata_read_lba28_ex((uint8_t)slave, 2, 1, sec)!=ATA_OK) return;
+  if(ata_read_lba28_ex((uint8_t)slave, 1, 1, sec)!=ATA_OK) return;
   b=(uint8_t*)sec;
-  if(b[0]!='N' || b[1]!='V' || b[2]!='L' || b[3]!='2') return;
-  if(ata_read_lba28_ex((uint8_t)slave, 8, 1, sec)!=ATA_OK) return;
-  b=(uint8_t*)sec;
-  if(b[508]=='2' && b[509]=='L' && b[510]=='V' && b[511]=='N')
+  if(b[0x200]=='N' && b[0x201]=='V' && b[0x202]=='L' && b[0x203]=='2' &&
+     b[0xFFC]=='2' && b[0xFFD]=='L' && b[0xFFE]=='V' && b[0xFFF]=='N')
     d->image=1;
 }
 static void probe_all(void){

@@ -377,5 +377,18 @@ check("setup-model stash yeri", _stash(0)==0x15000 and _stash(1)==0x15200 and _s
 check("setup-model stash sihir yeri", 0x15000+0x200==0x15200 and 0x15000+0x1FFC==0x16FFC, "sihir")
 check("setup-model bolum girisi", bytes([0x80,0,0,0,0x83,0,0,0,1,0,0,0,40,0,0,0])[0]==0x80 and bytes([0x80,0,0,0,0x83,0,0,0,1,0,0,0,40,0,0,0])[4]==0x83, "bolum")
 
+# 18) Derleme yollari: prefix + native + GitHub (tek tik, komut satirsiz)
+check("github-build.yml var", (ROOT/"github-build.yml").exists())
+_wf=_read("github-build.yml")
+check("workflow tetik+denetim", "workflow_dispatch" in _wf and "tools/test.py" in _wf and "check.pl" in _wf, "akis eksik")
+check("workflow cross+kalip", "CROSS_PREFIX" in _wf and "upload-artifact" in _wf and "novaos-full" in _wf, "derleme/yukleme eksik")
+check("build-native.sh var", (ROOT/"build-native.sh").exists())
+_bn=_read("build-native.sh")
+check("native gcc-multilib", "gcc-multilib" in _bn and "CROSS_PREFIX" in _bn, "yerel yol eksik")
+check("build-full prefix parametreli", "CROSS_PREFIX" in _bf3 and 'CC="${CROSS_PREFIX}gcc"' in _bf3 and "i686-linux-gnu-" in _bf3, "oneksiz")
+check("native bayraklar (pie/ssp/ld)", "fno-pie" in _bf3 and "fno-stack-protector" in _bf3 and "elf_i386" in _bf3, "yerel baglanti eksik")
+def _cc(p): return ("i686-elf-" if p is None else p)+"gcc"
+check("prefix-model cozum", _cc(None)=="i686-elf-gcc" and _cc("i686-linux-gnu-")=="i686-linux-gnu-gcc" and _cc("")=="gcc", "cozum")
+
 print(f"\n{len(fails)} hata. " + ("TÜM TESTLER GEÇTİ." if not fails else "KALAN: "+",".join(fails)))
 sys.exit(1 if fails else 0)
